@@ -12,8 +12,8 @@ From cloning the repository to a finished report. Follow the steps in order.
 ## 2. Clone and install
 
 ```bash
-git clone https://github.com/Dhruv-Songara-Simform/Fuctional-Security-Automation-Testing.git
-cd Fuctional-Security-Automation-Testing
+git clone https://github.com/Dhruv-Songara-Simform/Functional-Security-Automation-Testing.git
+cd Functional-Security-Automation-Testing
 npm install
 ```
 
