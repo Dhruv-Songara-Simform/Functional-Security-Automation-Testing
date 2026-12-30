@@ -3,21 +3,18 @@ node_modules/
 .env.*
 !.env.example
 
-# Shared browser session, auth state, cookies
-.session/
-**/storage-state*.json
-**/*.cookies.json
+# Results can contain private data of the tested website
+runs/
 
-# Run output (may contain screenshots or page content of private systems)
-artifacts/*
-!artifacts/.gitkeep
-reports/*
-!reports/.gitkeep
-results/*
-!results/.gitkeep
-test-results/*
-!test-results/.gitkeep
+# Shared browser and saved sign-ins
+.session/
 
 .claude/settings.local.json
 *.log
 .tmp/
+
+# Output of version 1
+artifacts/
+reports/
+results/
+test-results/

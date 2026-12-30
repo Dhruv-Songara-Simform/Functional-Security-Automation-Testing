@@ -1,97 +1,78 @@
-# AI Automation Testing Agent
+# Website testing agents for Claude Code
 
-Enter a website URL. The agent explores the site, writes test cases, generates Playwright page objects and
-specs, runs them, analyzes the failures, performs authorized security checks and writes HTML reports.
+Give Claude a website address. Its agents explore the site, design functional and security tests, write the Playwright scripts, run them and give you one report.
 
-- Functional testing uses Playwright and Playwright MCP with a local Chromium. **It needs no API key.**
-- Security testing uses built-in checks and, if you configure it, OWASP ZAP. **The ZAP key is the only API key.**
+This repository contains the agents, their skills and a few small helper scripts. Test cases and test scripts are written for your website during each run.
 
-## Quick start
+## Getting started
 
-Requires [Node.js](https://nodejs.org) 24 or later, Git and [Claude Code](https://claude.com/claude-code) (terminal or
-VS Code extension).
+See **[QUICKSTART.md](QUICKSTART.md)** for the full path from cloning the repository to a finished report, including the questions Claude asks during a run.
 
-```bash
-git clone <repository-url>
-cd <repository-folder>
-npm install
-npm run setup     # downloads the matching Chromium
-```
+In short: `npm install`, start `claude`, connect the `playwright` server with `/mcp`, then type `/test-website` and answer the questions. The rest of this file explains what you get and how it works.
 
-1. Open the folder in Claude Code, trust it, and approve the `playwright` MCP server when asked (or in `/mcp`).
-2. Type this in the chat:
+## If the website has a login
 
-   ```text
-   /test-website
-   ```
-
-3. Send the URL, and say whether security tests are allowed.
-
-Claude's agents then explore the site, write and run the tests, analyze failures, run the allowed security checks and
-give you links to the reports. "Run the agent" or "Test https://example.com" works too. Claude Code may ask you to
-approve commands and browser actions while it works.
-
-Only test websites that you own or have permission to test.
-
-### Without Claude
-
-`npm run agent` in a terminal asks for the URL and runs the same stages by fixed rules, without AI judgement. It asks
-further questions only for a login, MFA or a CAPTCHA, and your authorization for security testing.
-
-### Optional settings
-
-Copy `.env.example` to `.env` to store a test account, limits or the ZAP connection:
-
-```bash
-cp .env.example .env      # Windows Command Prompt: copy .env.example .env
-```
-
-To add OWASP ZAP to the security tests, start ZAP and set `ZAP_API_URL` (usually `http://127.0.0.1:8080`) and
-`ZAP_API_KEY` (in ZAP: Tools > Options > API) in `.env`. Without ZAP, the built-in security checks still run.
-
-**Never put real keys or passwords in `.env.example`: it is published with the repository. Git ignores `.env`.**
+Copy `.env.example` to `.env` and enter a **test account of that website**. Never type a password in the chat. The account is used only after you say that it belongs to this website.
 
 ## Results
 
-| What | Where |
+Everything for a run is in `runs/<site>/<run>/`:
+
+| File | Content |
 |---|---|
-| Functional report | `reports/functional/<site>/<run>/index.html` |
-| Security report | `results/security/<site>/<run>/index.html` |
-| Summary | `artifacts/<site>/<run>/final-summary.md` |
-| Inventory, test cases, scripts, evidence | `artifacts/<site>/<run>/` |
+| **`report.html`** | The report: verdict, issues with evidence and fixes, functional and security results, coverage and limits. One file that you can send or print as PDF |
+| `test-cases/test-cases.md` | All test cases as a readable Markdown document, grouped by function, with steps, expected results and status |
+| `test-cases.xlsx` | The same test cases as a workbook, with results, smoke and regression suites, security checks and issues |
+| `tests/` | The Playwright page objects and specs (Page Object Model) |
+| `test-cases/`, `security/` | Test cases and security checks as data (JSON) |
+| `results/`, `evidence/` | Screenshots, traces and raw results |
+| `analysis/` | Failure analysis, exploratory sessions and the assessment |
 
-Every run has its own folders, so nothing is overwritten.
+Two copies are placed outside the run folder for convenience:
 
-## Commands
-
-| Command | Purpose |
+| Location | Content |
 |---|---|
-| `npm run agent -- --url <url>` | Run without the URL question |
-| `npm run agent -- --resume <site>/<run>` | Continue an interrupted run |
-| `npm run agent -- --help` | All options |
-| `npm run stage -- <stage> --run <site>/<run>` | Run single stages |
-| `npm run session -- start`, `verify`, `stop` | Keep one browser open for stages and Playwright MCP |
-| `npm run mcp:validate` | Prove that Playwright MCP works in the agent's browser |
-| `npm run demo:site` | Start the local practice shop with planted defects |
-| `npm run check` | Types, lint, unit and integration tests |
+| `test-results/<site>-<run>-report.html` | A copy of the report, one flat file per run, so you find it without opening the run folder. This folder holds the report only |
+| `scripts/<site>/<run>/` | The test codebase (page objects + specs) in Page Object Model structure, **only if you chose to save it**. `scripts/` is kept in the repository so you can commit it |
 
-## Improving the agents
+Git ignores `runs/` and `test-results/`, because they can contain private data of the tested website. Look at the screenshots before you share a report.
 
-The agents in `.claude/agents/` say who does what, and the Skills in `.claude/skills/` say how. Edit a
-[Skill](docs/skills-documentation.md) to change how a task is done. Start with `test-website` for the whole flow.
+| Verdict | Meaning |
+|---|---|
+| Ready | Nothing speaks against a release in the parts that were tested |
+| Ready with conditions | Usable, with known issues or gaps |
+| Not ready | A serious issue is confirmed |
+| Inconclusive | Too much could not be tested. The report says why |
 
-## Documentation
+## Agents and skills
 
-[Installation](docs/installation-guide.md) ·
-[Configuration](docs/configuration-guide.md) ·
-[Architecture](docs/architecture.md) ·
-[Workflow](docs/agent-workflow.md) ·
-[Skills and agents](docs/skills-documentation.md) ·
-[MCP](docs/mcp-integrations.md) ·
-[Browser session](docs/browser-session-management.md) ·
-[Authentication](docs/authentication-guide.md) ·
-[Functional testing](docs/functional-testing-guide.md) ·
-[Security testing](docs/security-testing-guide.md) ·
-[Reports](docs/reporting-guide.md) ·
-[Troubleshooting](docs/troubleshooting.md) ·
-[Limitations](docs/limitations.md)
+| Agent | Skills | Task |
+|---|---|---|
+| Main conversation | `test-website`, `security-scope-validation` | Asks you, starts the agents, gives the result |
+| `website-discovery-agent` | `website-discovery`, `browser-session-management` | Pages, functions, forms, APIs, sign-in |
+| `functional-testing-agent` | `test-case-generation`, `user-test-cases`, `playwright-script-generation`, `exploratory-testing` | Designs, writes and runs the functional tests |
+| `failure-analysis-agent` | `failure-analysis` | Finds out why tests failed |
+| `security-testing-agent` | `security-testing`, `security-scope-validation` | OWASP Top 10 checks, and OWASP ZAP if you use it |
+| `reporting-agent` | `report-generation` | Report and workbook |
+
+## Security tests
+
+Test only websites that you own or may test. The helper scripts limit every generated security check: only the approved host, at most 4 requests per second and 600 in total, no PUT, PATCH or DELETE. Test data is never sent on production.
+
+OWASP ZAP is optional. Start it, and set `ZAP_API_URL` and `ZAP_API_KEY` in `.env`.
+
+## Limits
+
+- Tests run in Chromium. Load tests and source code reviews are not included.
+- The agents design the tests, so two runs can differ in detail. Counting, verdict and security limits follow fixed rules.
+- Automated security checks do not replace a penetration test.
+- CAPTCHA and anti-bot protection are not bypassed. With a one-time code, you sign in yourself in a visible window.
+
+## If something goes wrong
+
+| Problem | Solution |
+|---|---|
+| Something is missing | `npm run qa -- doctor` names it |
+| Claude has no browser tools | Type `/mcp` and connect the `playwright` server |
+| "Port 9333 is used" | `npm run qa -- browser stop`, or close the program that uses it |
+| Many tests are blocked | Permission, an account or test data was missing. The report names it |

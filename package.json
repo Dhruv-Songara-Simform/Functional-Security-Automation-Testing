@@ -1,40 +1,23 @@
 {
-  "name": "ai-automation-testing-agent",
-  "version": "1.0.0",
+  "name": "website-testing-agents",
+  "version": "2.0.0",
   "private": true,
-  "description": "Autonomous website testing agent: functional tests with Playwright and Playwright MCP, security tests with built-in checks and OWASP ZAP",
+  "description": "Claude Code agents and skills that test a website: functional tests with Playwright, security checks and one report. Start with /test-website",
   "engines": {
     "node": ">=24"
   },
   "scripts": {
-    "agent": "node --use-system-ca --import tsx src/cli/agent-cli.ts",
-    "stage": "node --use-system-ca --import tsx src/cli/stage-cli.ts",
-    "session": "node --use-system-ca --import tsx src/cli/session-cli.ts",
-    "setup": "tsx scripts/setup.ts",
-    "doctor": "node --use-system-ca --import tsx scripts/doctor.ts",
-    "mcp:validate": "tsx scripts/validate-mcp.ts",
-    "demo:site": "tsx tests/demo-site/server.ts",
-    "typecheck": "tsc --noEmit",
-    "lint": "eslint .",
-    "test:unit": "vitest run --project unit",
-    "test:integration": "vitest run --project integration",
-    "test": "vitest run",
-    "check": "npm run typecheck && npm run lint && npm run test"
+    "postinstall": "node .claude/skills/test-website/scripts/qa.mjs setup",
+    "qa": "node --use-system-ca .claude/skills/test-website/scripts/qa.mjs"
   },
   "dependencies": {
     "@axe-core/playwright": "4.14.1",
-    "@playwright/test": "1.66.1",
-    "dotenv": "18.0.10",
-    "playwright": "1.66.1",
-    "zod": "4.6.7"
-  },
-  "devDependencies": {
     "@playwright/mcp": "0.0.88",
+    "@playwright/test": "1.66.1",
     "@types/node": "26.6.12",
-    "eslint": "10.17.0",
-    "tsx": "4.23.16",
+    "playwright": "1.66.1",
+    "read-excel-file": "9.3.32",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.77.0",
-    "vitest": "5.1.2"
+    "write-excel-file": "4.1.23"
   }
 }

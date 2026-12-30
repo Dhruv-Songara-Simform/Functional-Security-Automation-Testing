@@ -3,7 +3,13 @@
     "playwright": {
       "type": "stdio",
       "command": "node",
-      "args": ["${CLAUDE_PROJECT_DIR:-.}/scripts/playwright-mcp.mjs"]
+      "args": [
+        "${CLAUDE_PROJECT_DIR:-.}/node_modules/@playwright/mcp/cli.js",
+        "--cdp-endpoint",
+        "http://127.0.0.1:9333",
+        "--output-dir",
+        "${CLAUDE_PROJECT_DIR:-.}/.session/mcp-output"
+      ]
     }
   }
 }
