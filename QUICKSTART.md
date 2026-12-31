@@ -45,13 +45,24 @@ npm run qa -- doctor
 
 Node.js, Chromium and Playwright MCP must show `ok`. A missing test account or ZAP is fine — they are optional. Fix anything else with the command the doctor prints.
 
-## 6. Start Claude and connect the browser
+## 6. Open the project and start Claude
+
+Run Claude inside the **chat terminal** (the Claude Code chat panel), not a plain terminal. In the chat you see the **agent map** and can follow each agent's progress — discovery, functional tests, failure analysis, security, report — as it happens.
+
+**Recommended: open the folder in a new VS Code window.** This gives the clearest agent tracking.
+
+1. Open **VS Code**.
+2. **File → New Window**, then **File → Open Folder…** and choose the `Functional-Security-Automation-Testing` folder (the one you cloned).
+3. Open the Claude Code chat panel in that window (the Claude icon in the sidebar, or the Claude Code command from the command palette). It starts in this project automatically.
+
+**Alternative: from a terminal.** Navigate to the folder and start Claude there:
 
 ```bash
+cd path/to/Functional-Security-Automation-Testing
 claude
 ```
 
-In Claude, type `/mcp` and approve the `playwright` server (the agents drive the browser through it). Then start a run:
+Either way, once Claude is running in the project, type `/mcp` and approve the `playwright` server (the agents drive the browser through it). Then start a run:
 
 ```
 /test-website
